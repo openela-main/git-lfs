@@ -19,7 +19,7 @@ Version:                3.4.1
 %global gobuild CGO_CPPFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-all" go build -compiler gc -buildmode pie '-tags=rpm_crashtraceback libtrust_openssl ' -ldflags "-linkmode=external -compressdwarf=false ${LDFLAGS:-} -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**}
 
 Name:           git-lfs
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Git extension for versioning large files
 
 License:        MIT
@@ -44,6 +44,8 @@ Patch2:          git-lfs-3.4.1-cve-2025-26625.patch
 # Vendored golang.org/x/net idna: reject xn-- labels that decode to all-ASCII
 # https://github.com/golang/net/commit/8c4c965e028475082408749b50ed7a686df0d265
 Patch3:          git-lfs-3.4.1-cve-2026-39821.patch
+
+Patch4:          Update-bundled-x-net-to-version-0.60.0.patch
 
 # Generated provides by vendor2provides.py
 # https://src.fedoraproject.org/rpms/syncthing/blob/603e4e03a92a7d704d199629dd85304018e8279d/f/vendor2provides.py
@@ -77,10 +79,10 @@ Provides:       bundled(golang(github.com/xeipuuv/gojsonpointer)) = 4e3ac27
 Provides:       bundled(golang(github.com/xeipuuv/gojsonreference)) = bd5ef7b
 Provides:       bundled(golang(github.com/xeipuuv/gojsonschema)) = 6b67b3f
 Provides:       bundled(golang(golang.org/x/crypto)) = 7b82a4e
-Provides:       bundled(golang(golang.org/x/net)) = 0.7.0
-Provides:       bundled(golang(golang.org/x/sync)) = 0.1.0
-Provides:       bundled(golang(golang.org/x/sys)) = 0.5.0
-Provides:       bundled(golang(golang.org/x/text)) = 0.7.0
+Provides:       bundled(golang(golang.org/x/net)) = 0.60.0
+Provides:       bundled(golang(golang.org/x/sync)) = 0.23.0
+Provides:       bundled(golang(golang.org/x/sys)) = 0.48.0
+Provides:       bundled(golang(golang.org/x/text)) = 0.42.0
 Provides:       bundled(golang(gopkg.in/yaml.v3)) = 3.0.1
 
 
@@ -185,6 +187,9 @@ PATH=%{buildroot}%{_bindir}:%{gobuilddir}/bin:$PATH \
 
 
 %changelog
+* Tue Nov 10 2026 Marian Koncek <mkoncek@redhat.com> - 3.4.1-14
+- Update bundled x/net and rebuild
+
 * Thu Sep 03 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 3.4.1-13
 - Rebuild with new Golang
 - Resolves: RHEL-241521, RHEL-242322, RHEL-241889
