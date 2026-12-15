@@ -9,7 +9,7 @@ Version:                3.7.1
 %global gobuilddir %{_builddir}/%{name}-%{version}/_build
 
 Name:           git-lfs
-Release:        6%{?dist}.1
+Release:        6%{?dist}.2
 Summary:        Git extension for versioning large files
 
 License:        MIT
@@ -24,6 +24,16 @@ Patch0:         0001-commands-fix-format-string-type-mismatch-in-lockveri.patch
 Patch1:         git-lfs-3.7.1-CVE-2026-39821.patch
 
 Patch2:         Update-bundled-x-net-to-version-0.60.0.patch
+
+# CVE-2026-105802: parse Git configs unambiguously (git config -l -z)
+# https://github.com/git-lfs/git-lfs/commit/7e922c9f46a4e6be775dd97e33d44b5ddb7ef17c
+# https://github.com/git-lfs/git-lfs/commit/39b73aa4db821fea6f0da8320128e5e1b919942d
+Patch3:         git-lfs-3.7.1-CVE-2026-105802.patch
+
+# CVE-2026-69260: quote arguments in remote SSH commands
+# https://github.com/git-lfs/git-lfs/commit/d90ed66f2d465f8b3ba5fd6e4ac3c711c9e0a2d6
+# https://github.com/git-lfs/git-lfs/commit/091a95a796739bd0b8f59d8deeea79a452959508
+Patch4:         git-lfs-3.7.1-CVE-2026-69260.patch
 
 # Generated provides by vendor2provides.py
 # https://src.fedoraproject.org/rpms/syncthing/blob/603e4e03a92a7d704d199629dd85304018e8279d/f/vendor2provides.py
@@ -164,6 +174,11 @@ PATH=%{buildroot}%{_bindir}:%{gobuilddir}/bin:$PATH \
 
 
 %changelog
+* Fri Dec 11 2026 Lukáš Zaoral <lzaoral@redhat.com> - 3.7.1-6.2
+- CVE-2026-69260: quote arguments in remote SSH commands
+- CVE-2026-105802: parse Git configs unambiguously (git config -l -z)
+- Resolves: RHEL-312218, RHEL-327126
+
 * Tue Nov 10 2026 Marian Koncek <mkoncek@redhat.com> - 3.7.1-6.1
 - Update bundled x/net and rebuild
 
@@ -171,7 +186,7 @@ PATH=%{buildroot}%{_bindir}:%{gobuilddir}/bin:$PATH \
 - Fix CVE-2026-39821 in vendored golang.org/x/net/idna
 - Resolves: RHEL-183843, RHEL-187313
 
-* Mon May 19 2026 Ondřej Pohořelský <opohorel@redhat.com> - 3.7.1-5
+* Tue May 19 2026 Ondřej Pohořelský <opohorel@redhat.com> - 3.7.1-5
 - Rebuild with new Golang
 - Resolves: RHEL-156656, RHEL-166700, RHEL-167695, RHEL-167389, RHEL-166345, RHEL-177321
 
