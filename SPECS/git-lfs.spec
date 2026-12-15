@@ -7,9 +7,6 @@
 %global goipath         github.com/git-lfs/git-lfs
 Version:                3.4.1
 
-# golang doesn't ship i686 binaries, we don't need the build
-# https://bugzilla.redhat.com/show_bug.cgi?id=1752991#c9
-%global golang_arches %(echo %{golang_arches} | sed "s|%{ix86}||")
 %gometa
 
 %global gobuilddir %{_builddir}/%{name}-%{version}/_build
@@ -19,7 +16,7 @@ Version:                3.4.1
 %global gobuild CGO_CPPFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-all" go build -compiler gc -buildmode pie '-tags=rpm_crashtraceback libtrust_openssl ' -ldflags "-linkmode=external -compressdwarf=false ${LDFLAGS:-} -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**}
 
 Name:           git-lfs
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Git extension for versioning large files
 
 License:        MIT
@@ -46,6 +43,21 @@ Patch2:          git-lfs-3.4.1-cve-2025-26625.patch
 Patch3:          git-lfs-3.4.1-cve-2026-39821.patch
 
 Patch4:          Update-bundled-x-net-to-version-0.60.0.patch
+
+# Fixes CVE-2026-69260
+# Quote arguments in remote SSH commands and URL-encode the SSH fallback HTTP URL
+# https://github.com/git-lfs/git-lfs/commit/d90ed66f2d465f8b3ba5fd6e4ac3c711c9e0a2d6
+# https://github.com/git-lfs/git-lfs/commit/091a95a796739bd0b8f59d8deeea79a452959508
+# Shell integration test changes were dropped as they depend on test framework
+# changes not present in v3.4.1
+Patch5:          git-lfs-3.4.1-cve-2026-69260.patch
+
+# Fixes CVE-2026-105802
+# Parse Git configuration unambiguously using "git config -l -z"
+# https://github.com/git-lfs/git-lfs/commit/7e922c9f46a4e6be775dd97e33d44b5ddb7ef17c
+# https://github.com/git-lfs/git-lfs/commit/39b73aa4db821fea6f0da8320128e5e1b919942d
+# Go unit test hunks were adapted, as the modified tests are not present in v3.4.1
+Patch6:          git-lfs-3.4.1-cve-2026-105802.patch
 
 # Generated provides by vendor2provides.py
 # https://src.fedoraproject.org/rpms/syncthing/blob/603e4e03a92a7d704d199629dd85304018e8279d/f/vendor2provides.py
@@ -187,6 +199,12 @@ PATH=%{buildroot}%{_bindir}:%{gobuilddir}/bin:$PATH \
 
 
 %changelog
+* Fri Dec 11 2026 Lukáš Zaoral <lzaoral@redhat.com>
+- CVE-2026-69260 git-lfs: git-lfs: Arbitrary command execution via crafted SSH URLs
+- CVE-2026-105802 git-lfs: git-lfs: Arbitrary code execution via line-ending injection in submodule configuration
+- Remove obsolete %%golang_arches override
+- Resolves: RHEL-327118, RHEL-312220
+
 * Tue Nov 10 2026 Marian Koncek <mkoncek@redhat.com> - 3.4.1-14
 - Update bundled x/net and rebuild
 
